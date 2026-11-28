@@ -115,10 +115,14 @@ import subprocess
 import shutil
 import json
 import re
-import curses
+try:
+    import curses
+except ImportError:
+    curses = None
 from datetime import datetime
 
-VERSION = "1.7.0"
+__version__ = "1.7.0"
+VERSION = __version__
 CMD_NAME = os.path.basename(sys.argv[0])
 
 # ANSI Color Codes
@@ -144,12 +148,26 @@ ICONS = {
 # Configuration Management
 # ==============================================================================
 def load_config():
+    global curses
+    if curses is None:
+        try:
+            import curses as curses_module
+            curses = curses_module
+        except ImportError:
+            pass
+
+    color_defaults = (
+        getattr(curses, 'COLOR_BLUE', 4) if curses is not None else 4,
+        getattr(curses, 'COLOR_GREEN', 2) if curses is not None else 2,
+        getattr(curses, 'COLOR_CYAN', 6) if curses is not None else 6,
+        getattr(curses, 'COLOR_WHITE', 7) if curses is not None else 7,
+    )
     default_config = {
         'editor': os.environ.get('EDITOR', 'vi'),
-        'color_dir': curses.COLOR_BLUE,
-        'color_exe': curses.COLOR_GREEN,
-        'color_sym': curses.COLOR_CYAN,
-        'color_def': curses.COLOR_WHITE,
+        'color_dir': color_defaults[0],
+        'color_exe': color_defaults[1],
+        'color_sym': color_defaults[2],
+        'color_def': color_defaults[3],
         'save_columns': False
     }
     conf_path = os.path.expanduser('~/.pyeza.json')
@@ -2003,6 +2021,8 @@ def main():
         disable_ansi_colors()
     
     if args.tui:
+        if curses is None:
+            parser.error("the interactive TUI requires a Python build with the curses module")
         os.environ.setdefault('ESCDELAY', '25')
         curses.wrapper(tui_loop, args.paths, args)
         return

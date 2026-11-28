@@ -34,12 +34,35 @@ drwxr-xr-x   7 LBDYCK   ZOWEDEV   8.0K Nov 17 08:15 --                .git
   * `zotman` / `man-db` (via zopen community) for viewing and indexing the `ISO8859-1` `zoseza.1` manpage natively.
   * A [Nerd Font](https://www.nerdfonts.com/) installed on your local terminal emulator (e.g., Windows Terminal, iTerm2, WezTerm) if using `-i` / `--icons`.
 
-## Usage & Recommended Aliases
+## Installation
 
-You can run the utility directly from the shell or with Python 3:
+Install the published package from PyPI:
 
 ```bash
-./zoseza.py [OPTIONS] [PATHS...]
+python3 -m pip install zoseza
+```
+
+The `zoseza` command is provided by the package:
+
+```bash
+zoseza --help
+zoseza --version
+zoseza --tui
+```
+
+To install from a source checkout:
+
+```bash
+python3 -m pip install .
+```
+
+## Usage & Recommended Aliases
+
+You can run the installed command or the utility directly from a source checkout:
+
+```bash
+zoseza [OPTIONS] [PATHS...]
+python3 zoseza.py [OPTIONS] [PATHS...]
 ```
 
 For daily use, add `zoseza.py` to your `PATH` (or symlink it) and add these convenient shortcuts to your `~/.bashrc` or `~/.zshrc`:

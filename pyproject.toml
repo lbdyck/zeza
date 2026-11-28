@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zoseza"
+version = "1.7.0"
+description = "Modern eza-inspired file listing utility for IBM z/OS USS"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "MIT"
+authors = [
+  { name = "Lionel B. Dyck", email = "lbdyck@gmail.com" },
+]
+keywords = ["eza", "files", "mainframe", "terminal", "tui", "uss", "zos"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Operating System :: POSIX",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: System :: Filesystems",
+  "Topic :: System :: Shells",
+  "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/lbdyck/zoseza"
+Repository = "https://github.com/lbdyck/zoseza"
+Issues = "https://github.com/lbdyck/zoseza/issues"
+
+[project.scripts]
+zoseza = "zoseza:main"
+
+[tool.setuptools]
+py-modules = ["zoseza"]
+
+[tool.setuptools.data-files]
+"share/man/man1" = ["zoseza.1"]
