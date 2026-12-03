@@ -1,12 +1,12 @@
-.TH ZOSEZA 1 "November 2026" "zoseza 1.7.0" "User Commands"
+.TH ZEZA 1 "November 2026" "zeza 1.7.0" "User Commands"
 .SH NAME
-zoseza \- modern eza-inspired file listing utility for IBM z/OS USS
+zeza \- modern eza-inspired file listing utility for IBM z/OS USS
 .SH SYNOPSIS
-.B zoseza.py
+.B zeza.py
 [\fIOPTIONS\fR]
 [\fIPATH\fR ...]
 .SH DESCRIPTION
-.B zoseza
+.B zeza
 is a feature-rich Python implementation inspired by the
 .B eza
 directory listing utility and tailored specifically for IBM z/OS UNIX
@@ -19,7 +19,7 @@ indicator detection (\fB+\fR), zFS dataset resolution (\fBdf\fR), and Git
 repository integration.
 .PP
 In addition to a traditional command-line interface,
-.B zoseza
+.B zeza
 provides an interactive full-screen Text User Interface (TUI) for
 browsing, sorting, filtering, dynamically adding or removing display
 columns, inspecting, viewing files in ASCII/EBCDIC/Hex, modifying z/OS
@@ -307,22 +307,22 @@ Command-line argument or regular expression compilation error.
 Execution interrupted by the user (\fBCtrl+C\fR / \fBSIGINT\fR).
 .SH EXAMPLES
 .TP
-.B zoseza.py
+.B zeza.py
 List files in the current directory in a multi-column grid.
 .TP
-.B zoseza.py \-laTgD \-\-group\-directories\-first
+.B zeza.py \-laTgD \-\-group\-directories\-first
 Show all files in long format with directories grouped first, Git status,
 z/OS file tags, and underlying zFS dataset names (shown when the dataset
 changes).
 .TP
-.B zoseza.py \-tx \-e rex,py
+.B zeza.py \-tx \-e rex,py
 List REXX and Python files sorted by newest modification time alongside
 z/OS extended attributes.
 .TP
-.B zoseza.py \-\-tree \-L 2
+.B zeza.py \-\-tree \-L 2
 Display a recursive directory tree limited to 2 levels deep.
 .TP
-.B zoseza.py \-\-tui
+.B zeza.py \-\-tui
 Launch the interactive full-screen Text User Interface.
 .SH SEE ALSO
 .BR ls (1),

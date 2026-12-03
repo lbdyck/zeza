@@ -1,4 +1,4 @@
-"""Install zoseza without a package manager."""
+"""Install zeza without a package manager."""
 
 from __future__ import annotations
 
@@ -20,11 +20,11 @@ def install(prefix: Path) -> None:
     bin_dir.mkdir(parents=True, exist_ok=True)
     man_dir.mkdir(parents=True, exist_ok=True)
 
-    executable = bin_dir / "zoseza"
-    manpage = man_dir / "zoseza.1"
-    shutil.copyfile(source / "zoseza.py", executable)
+    executable = bin_dir / "zeza"
+    manpage = man_dir / "zeza.1"
+    shutil.copyfile(source / "zeza.py", executable)
     executable.chmod(0o755)
-    shutil.copyfile(source / "zoseza.1", manpage)
+    shutil.copyfile(source / "zeza.1", manpage)
     manpage.chmod(0o644)
 
     chtag = shutil.which("chtag")
@@ -37,11 +37,11 @@ def install(prefix: Path) -> None:
                 check=True,
             )
 
-    print(f"Installed zoseza under {prefix}")
+    print(f"Installed zeza under {prefix}")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Install zoseza without pip")
+    parser = argparse.ArgumentParser(description="Install zeza without pip")
     parser.add_argument(
         "--prefix",
         default=os.environ.get("PREFIX", "/usr/local"),

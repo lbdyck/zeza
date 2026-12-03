@@ -1,18 +1,18 @@
-# zoseza
+# zeza
 
 **A feature-rich Python clone of the `eza` (modern ls) utility specifically tailored for IBM z/OS UNIX System Services (USS).**
 
-> **Note on Naming:** This repository and the default script are named `zoseza`. If you prefer a shorter command, you are welcome to rename the script or set up a shell alias (e.g., `alias zeza='/path/to/zoseza.py'`).
+The command, repository, and default script are named `zeza`.
 
 ## Description
 
-`zoseza` provides robust colorized terminal output, native EBCDIC/ASCII tag support (`chtag`), extended attribute inspection (`extattr`), zFS dataset resolution, and Git status integration.
+`zeza` provides robust colorized terminal output, native EBCDIC/ASCII tag support (`chtag`), extended attribute inspection (`extattr`), zFS dataset resolution, and Git status integration.
 
 It features both a standard CLI format and an interactive full-screen Text User Interface (TUI) for navigating, sorting, filtering, customizing columns, inspecting, editing, modifying z/OS attributes (`chtag`, `extattr`, `chmod`), and managing files directly on the mainframe.
 
 ## Sample Output
 
-Running `zoseza.py -laTgD` inside a z/OS USS Git repository (note how `-D` only prints the dataset on the first entry or when a file/directory crosses into a different zFS dataset):
+Running `zeza.py -laTgD` inside a z/OS USS Git repository (note how `-D` only prints the dataset on the first entry or when a file/directory crosses into a different zFS dataset):
 
 ```text
 . [ZOWE.ZFS.USERS] on  main:
@@ -21,8 +21,8 @@ drwxr-xr-x  39 LBDYCK   ZOWEDEV   8.0K Nov 16 16:00 --                ..  [ZOWE.
 drwxr-xr-x   7 LBDYCK   ZOWEDEV   8.0K Nov 17 08:15 --                .git
 -rw-r--r--   1 LBDYCK   ZOWEDEV   1.0K Nov 16 16:00 --  t UTF-8       LICENSE
 -rw-r--r--   1 LBDYCK   ZOWEDEV   7.4K Nov 18 13:15  M  t ISO8859-1   README.md
--rw-r--r--   1 LBDYCK   ZOWEDEV   6.1K Nov 18 13:15 --  t ISO8859-1   zoseza.1
--rwxr-xr-x   1 LBDYCK   ZOWEDEV  64.8K Nov 18 13:15 --  t ISO8859-1   zoseza.py
+-rw-r--r--   1 LBDYCK   ZOWEDEV   6.1K Nov 18 13:15 --  t ISO8859-1   zeza.1
+-rwxr-xr-x   1 LBDYCK   ZOWEDEV  64.8K Nov 18 13:15 --  t ISO8859-1   zeza.py
 ```
 
 ## Prerequisites
@@ -31,7 +31,7 @@ drwxr-xr-x   7 LBDYCK   ZOWEDEV   8.0K Nov 17 08:15 --                .git
 * **Python 3:** Requires `python3` (such as IBM Open Enterprise SDK for Python or the [zopen community](https://zopen.community/) Python port).
 * **Optional Dependencies:**
   * `git` (via zopen community or Rocket) for `-g` / `--git` repository status and branch display.
-  * `zotman` / `man-db` (via zopen community) for viewing and indexing the `ISO8859-1` `zoseza.1` manpage natively.
+  * `zotman` / `man-db` (via zopen community) for viewing and indexing the `ISO8859-1` `zeza.1` manpage natively.
   * A [Nerd Font](https://www.nerdfonts.com/) installed on your local terminal emulator (e.g., Windows Terminal, iTerm2, WezTerm) if using `-i` / `--icons`.
 
 ## Installation
@@ -39,15 +39,15 @@ drwxr-xr-x   7 LBDYCK   ZOWEDEV   8.0K Nov 17 08:15 --                .git
 Install the published package from PyPI:
 
 ```bash
-python3 -m pip install zoseza
+python3 -m pip install zeza
 ```
 
-The `zoseza` command is provided by the package:
+The `zeza` command is provided by the package:
 
 ```bash
-zoseza --help
-zoseza --version
-zoseza --tui
+zeza --help
+zeza --version
+zeza --tui
 ```
 
 To install from a source checkout:
@@ -62,8 +62,8 @@ To install directly without pip:
 python3 install.py --prefix /usr/local
 ```
 
-The installer copies the executable to `bin/zoseza` and the manpage to
-`share/man/man1/zoseza.1` under the prefix. The prefix must be absolute; it
+The installer copies the executable to `bin/zeza` and the manpage to
+`share/man/man1/zeza.1` under the prefix. The prefix must be absolute; it
 defaults to `$PREFIX` or `/usr/local`. Installed files are tagged as
 ISO8859-1 when `chtag` is available.
 
@@ -72,46 +72,45 @@ ISO8859-1 when `chtag` is available.
 You can run the installed command or the utility directly from a source checkout:
 
 ```bash
-zoseza [OPTIONS] [PATHS...]
-python3 zoseza.py [OPTIONS] [PATHS...]
+zeza [OPTIONS] [PATHS...]
+python3 zeza.py [OPTIONS] [PATHS...]
 ```
 
-For daily use, add `zoseza.py` to your `PATH` (or symlink it) and add these convenient shortcuts to your `~/.bashrc` or `~/.zshrc`:
+For daily use, add `zeza.py` to your `PATH` (or symlink it) and add these convenient shortcuts to your `~/.bashrc` or `~/.zshrc`:
 
 ```bash
 # Base command aliases
-alias zoseza='/path/to/zoseza/zoseza.py'
-alias zeza='/path/to/zoseza/zoseza.py'
+alias zeza='/path/to/zeza/zeza.py'
 
 # Common workflow shortcuts
-alias ll='zoseza -l --group-directories-first' # Long listing with dirs first
-alias la='zoseza -la'                          # Long listing including hidden files
-alias lt='zoseza -laT'                         # Long listing with z/OS file tags
-alias lg='zoseza -laTg'                        # Long listing with file tags and Git status
-alias lzd='zoseza -lD'                         # Show underlying zFS datasets when they change
-alias lx='zoseza -lx'                          # Show z/OS extended attributes (APF, ProgCtl)
-alias ltree='zoseza --tree -L 2'               # Recursive tree view (2 levels deep)
-alias ztui='zoseza --tui'                      # Launch interactive full-screen TUI
+alias ll='zeza -l --group-directories-first' # Long listing with dirs first
+alias la='zeza -la'                          # Long listing including hidden files
+alias lt='zeza -laT'                         # Long listing with z/OS file tags
+alias lg='zeza -laTg'                        # Long listing with file tags and Git status
+alias lzd='zeza -lD'                         # Show underlying zFS datasets when they change
+alias lx='zeza -lx'                          # Show z/OS extended attributes (APF, ProgCtl)
+alias ltree='zeza --tree -L 2'               # Recursive tree view (2 levels deep)
+alias ztui='zeza --tui'                      # Launch interactive full-screen TUI
 ```
 
 ## Manpage Installation (`zotman` / `man-db`)
 
-The included `zoseza.1` manpage is maintained in ASCII (`ISO8859-1`) and is designed to work seamlessly with `zotman` (`man-db`) from the [zopen community](https://zopen.community/) project. The direct installer places it in the prefix's `share/man/man1` directory and tags it as ISO8859-1 when `chtag` is available.
+The included `zeza.1` manpage is maintained in ASCII (`ISO8859-1`) and is designed to work seamlessly with `zotman` (`man-db`) from the [zopen community](https://zopen.community/) project. The direct installer places it in the prefix's `share/man/man1` directory and tags it as ISO8859-1 when `chtag` is available.
 
 To preview the manpage directly from the repository directory:
 
 ```bash
-zotman ./zoseza.1
+zotman ./zeza.1
 ```
 
 After installation, run `mandb` from your environment to index the page so
 `man` and `apropos` can locate it:
 
 ```bash
-man zoseza
+man zeza
 ```
 
-Or use `zotman zoseza` from the zopen environment.
+Or use `zotman zeza` from the zopen environment.
 
 ## CLI Options
 
@@ -217,18 +216,18 @@ When you save settings inside the TUI (by pressing `o` then `s`), preferences ar
 
 On z/OS USS, ASCII tools like zopen `vim` and `git` expect source files to be encoded and tagged as `ISO8859-1` or `UTF-8`, whereas the z/OS kernel requires `IBM-1047` (EBCDIC) to parse `#!` shebang lines during direct execution.
 
-To allow `zoseza.py` to remain in `ISO8859-1` (so you can edit it cleanly in `vim`) while still executing directly from your shell (`./zoseza.py`), line 2 of the script uses a POSIX shell/Python polyglot header:
+To allow `zeza.py` to remain in `ISO8859-1` (so you can edit it cleanly in `vim`) while still executing directly from your shell (`./zeza.py`), line 2 of the script uses a POSIX shell/Python polyglot header:
 
 ```python
 #!/usr/bin/env python3
 "exec" "python3" "$0" "$@"
 ```
 
-If you clone or transfer `zoseza.py` to a new z/OS system, ensure its file tag and execute permissions are set properly:
+If you clone or transfer `zeza.py` to a new z/OS system, ensure its file tag and execute permissions are set properly:
 
 ```bash
-chtag -tc ISO8859-1 zoseza.py zoseza.1 README.md
-chmod 755 zoseza.py
+chtag -tc ISO8859-1 zeza.py zeza.1 README.md
+chmod 755 zeza.py
 ```
 
 ## Change History
@@ -237,7 +236,7 @@ chmod 755 zoseza.py
 * **2026-11-18**: Fixed `C` Copy hotkey collision in TUI (moved `ctime` sort to `z`), reduced `ESC` key delay to 25ms for instant response, added popup confirmation when saving TUI Settings and after Copy/Rename/Delete, updated `-D` to display the zFS dataset only when it changes, and formatted TUI hotkeys in a single-column layout across code, README, and manpage (v1.6.0).
 * **2026-11-18**: Added interactive TUI Columns Menu (`v`) and direct hotkeys (`G`, `T`, `X`, `M`, `B`, `W`, `I`, `O`, `N`) to dynamically add or remove any display column, plus colorized the TUI Settings menu (`o`) with live color previews (v1.5.0).
 * **2026-11-18**: Colorized TUI `F1` help tutorials and added centered, bordered popup modal dialogs for Copy (`C`), Rename (`R`), and Delete (`D`) operations (v1.4.0).
-* **2026-11-17**: Added `zoseza.1` manpage documentation with `zotman` (`man-db`) installation and `mandb` indexing instructions.
+* **2026-11-17**: Added `zeza.1` manpage documentation with `zotman` (`man-db`) installation and `mandb` indexing instructions.
 * **2026-11-17**: Added `i` hotkey in TUI to display a scrollable full-screen inspector with complete file metadata, ACLs, `chtag` info, `extattr` flags, zFS dataset/mount point, timestamps, and Git status (v1.3.0).
 * **2026-11-17**: Added `-v` / `--version` flag and descriptive `--help` strings for all CLI options.
 * **2026-11-17**: Added `--color` (`auto`, `always`, `never`), `--no-color`, and `NO_COLOR` environment variable support.
@@ -251,7 +250,7 @@ chmod 755 zoseza.py
 * **2026-11-16**: Added clean KeyboardInterrupt exit to suppress Ctrl+C tracebacks.
 * **2026-11-16**: Fixed `-D` (dataset) display for files and implemented zFS mount point caching.
 * **2026-11-16**: Added dynamic column headers (CLI/TUI) and TUI horizontal separator.
-* **2026-11-16**: Added TUI support for shell globbing (e.g., `zoseza --tui z*`).
+* **2026-11-16**: Added TUI support for shell globbing (e.g., `zeza --tui z*`).
 * **2026-11-16**: Removed `.` from lists; explicitly pinned `..` to the top of all sorts.
 * **2026-11-15**: Initial TUI integration with colorized views and basic navigation.
 * **2026-11-14**: Initial CLI layout, z/OS specific integrations, and sorting capabilities.

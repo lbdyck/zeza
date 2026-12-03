@@ -3,7 +3,7 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "zoseza"
+name = "zeza"
 version = "1.7.0"
 description = "Modern eza-inspired file listing utility for IBM z/OS USS"
 readme = "README.md"
@@ -31,15 +31,15 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/lbdyck/zoseza"
-Repository = "https://github.com/lbdyck/zoseza"
-Issues = "https://github.com/lbdyck/zoseza/issues"
+Homepage = "https://github.com/lbdyck/zeza"
+Repository = "https://github.com/lbdyck/zeza"
+Issues = "https://github.com/lbdyck/zeza/issues"
 
 [project.scripts]
-zoseza = "zoseza:main"
+zeza = "zeza:main"
 
 [tool.setuptools]
-py-modules = ["zoseza"]
+py-modules = ["zeza"]
 
 [tool.setuptools.data-files]
-"share/man/man1" = ["zoseza.1"]
+"share/man/man1" = ["zeza.1"]

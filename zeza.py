@@ -2,7 +2,7 @@
 "exec" "python3" "$0" "$@"
 # SPDX-License-Identifier: MIT
 """
-zoseza.py (Python eza clone for z/OS)
+zeza.py (Python eza clone for z/OS)
 
 Description:
   A feature-rich Python clone of the eza (modern ls) utility specifically tailored 
@@ -102,7 +102,7 @@ Change History:
   2026-11-16: Added clean KeyboardInterrupt exit to suppress Ctrl+C tracebacks.
   2026-11-16: Fixed -D (dataset) display for files and implemented zFS mount point caching.
   2026-11-16: Added dynamic column headers (CLI/TUI) and TUI horizontal separator.
-  2026-11-16: Added TUI support for shell globbing (e.g., zoseza --tui z*).
+  2026-11-16: Added TUI support for shell globbing (e.g., zeza --tui z*).
   2026-11-16: Removed '.' from lists; explicitly pinned '..' to the top of all sorts.
   2026-11-15: Initial TUI integration with colorized views and basic navigation.
   2026-11-14: Initial CLI layout, z/OS specific integrations, and sorting capabilities.
@@ -1161,7 +1161,7 @@ def settings_menu(stdscr, config, use_color=True):
         'editor': 'Press ENTER to change editor command',
         'save_columns': 'Persist TUI column layout in ~/.pyeza.json (Default: OFF)',
         'color_dir': 'drwxr-xr-x  sample_dir/',
-        'color_exe': '-rwxr-xr-x  zoseza.py*',
+        'color_exe': '-rwxr-xr-x  zeza.py*',
         'color_sym': 'lrwxrwxrwx  link -> target',
         'color_def': '-rw-r--r--  README.md'
     }
