@@ -56,6 +56,17 @@ To install from a source checkout:
 python3 -m pip install .
 ```
 
+To install directly without pip:
+
+```bash
+python3 install.py --prefix /usr/local
+```
+
+The installer copies the executable to `bin/zoseza` and the manpage to
+`share/man/man1/zoseza.1` under the prefix. The prefix must be absolute; it
+defaults to `$PREFIX` or `/usr/local`. Installed files are tagged as
+ISO8859-1 when `chtag` is available.
+
 ## Usage & Recommended Aliases
 
 You can run the installed command or the utility directly from a source checkout:
@@ -85,7 +96,7 @@ alias ztui='zoseza --tui'                      # Launch interactive full-screen 
 
 ## Manpage Installation (`zotman` / `man-db`)
 
-The included `zoseza.1` manpage is maintained in ASCII (`ISO8859-1`) and is designed to work seamlessly with `zotman` (`man-db`) from the [zopen community](https://zopen.community/) project.
+The included `zoseza.1` manpage is maintained in ASCII (`ISO8859-1`) and is designed to work seamlessly with `zotman` (`man-db`) from the [zopen community](https://zopen.community/) project. The direct installer places it in the prefix's `share/man/man1` directory and tags it as ISO8859-1 when `chtag` is available.
 
 To preview the manpage directly from the repository directory:
 
@@ -93,20 +104,14 @@ To preview the manpage directly from the repository directory:
 zotman ./zoseza.1
 ```
 
-To install the manpage system-wide (or into your zopen environment) so `man zoseza` works from anywhere:
+After installation, run `mandb` from your environment to index the page so
+`man` and `apropos` can locate it:
 
-1. **Copy `zoseza.1` to your `man1` directory** (typically `$ZOPEN_ROOTFS/usr/local/share/man/man1/` or `/usr/local/share/man/man1/`, or a directory listed in your `$MANPATH`):
-   ```bash
-   mkdir -p "${ZOPEN_ROOTFS}/usr/local/share/man/man1"
-   cp zoseza.1 "${ZOPEN_ROOTFS}/usr/local/share/man/man1/zoseza.1"
-   chtag -tc ISO8859-1 "${ZOPEN_ROOTFS}/usr/local/share/man/man1/zoseza.1"
-   ```
-2. **Update the `man-db` index** (do not forget this step so `man` and `apropos` can locate the new page):
-   ```bash
-   mandb
-   ```
+```bash
+man zoseza
+```
 
-Once `mandb` finishes, you can view the documentation anytime by running `man zoseza` (or `zotman zoseza`).
+Or use `zotman zoseza` from the zopen environment.
 
 ## CLI Options
 
