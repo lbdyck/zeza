@@ -122,8 +122,9 @@ resides on a different zFS dataset than the preceding line.
 .TP
 .BI "\-\-color " WHEN
 Specify when to use terminal colors: \fBauto\fR (default; enabled only
-on TTY output except for \fBTERM=dumb\fR and 3270-family terminals),
-\fBalways\fR, or \fBnever\fR.
+on TTY output except for \fBTERM=dumb\fR and 3270-family terminals,
+and disabled on local z/OS terminals without an SSH session), \fBalways\fR,
+or \fBnever\fR.
 .TP
 .B \-\-no\-color
 Disable all terminal colors (alias for \fB\-\-color=never\fR).

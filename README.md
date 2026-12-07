@@ -141,7 +141,7 @@ Or use `zotman zeza` from the zopen environment.
 | `-r`, `--reverse` | Reverse the current sort order. |
 | `-1`, `--oneline` | Display one entry per line. |
 | `-D`, `--dsn` | Show underlying zFS dataset names (displayed on the first entry and whenever the dataset changes). |
-| `--color WHEN` | When to use terminal colors: `auto`, `always`, `never` (default: `auto`). Auto disables ANSI colors for `TERM=dumb` and 3270-family terminals. |
+| `--color WHEN` | When to use terminal colors: `auto`, `always`, `never` (default: `auto`). Auto disables ANSI colors for `TERM=dumb`, 3270-family terminals, and local z/OS terminals without an SSH session. |
 | `--no-color` | Disable all terminal colors (alias for `--color=never`). Also respects the `NO_COLOR` environment variable. |
 | `--tui` | Launch the interactive fullscreen Text User Interface. |
 | `-v`, `--version` | Show program's version number and exit. |
@@ -232,7 +232,7 @@ chmod 755 zeza.py
 
 ## Change History
 
-* **2026-12-07**: Disabled automatic ANSI colors on 3270-family and dumb terminals.
+* **2026-12-07**: Disabled automatic ANSI colors on 3270-family, dumb, and local non-SSH z/OS terminals.
 * **2026-11-18**: Added `Save Columns` option (`save_columns`, default: `OFF`) in the `o` Settings menu to optionally enable `s: Save` in the `v` Columns Menu; fixed line 2 background bleed in TUI popups using `curses.ACS_HLINE`; added interactive TUI modals for `chtag` (`u`), `chmod` (`p`), `extattr` (`x`), `mkdir` (`m`), and new file creation (`A`); added live `ISO8859-1`/`IBM-1047`/Hex dump switching (`c`, `h`) in the TUI file viewer; added `PgUp`/`PgDn`/`Home`/`End`, `.` dotfile toggle, and `d` group-directories-first in TUI; added CLI `--group-directories-first` and `-L`/`--level` tree depth options (v1.7.0).
 * **2026-11-18**: Fixed `C` Copy hotkey collision in TUI (moved `ctime` sort to `z`), reduced `ESC` key delay to 25ms for instant response, added popup confirmation when saving TUI Settings and after Copy/Rename/Delete, updated `-D` to display the zFS dataset only when it changes, and formatted TUI hotkeys in a single-column layout across code, README, and manpage (v1.6.0).
 * **2026-11-18**: Added interactive TUI Columns Menu (`v`) and direct hotkeys (`G`, `T`, `X`, `M`, `B`, `W`, `I`, `O`, `N`) to dynamically add or remove any display column, plus colorized the TUI Settings menu (`o`) with live color previews (v1.5.0).
