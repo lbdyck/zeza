@@ -21,16 +21,17 @@ It features both a standard CLI format and an interactive full-screen Text User 
 | `-x` | Show z/OS extended attributes. | List entries across rows rather than down columns. |
 | `-h` | Show help. | With long format, show human-readable sizes. |
 | `-v` | Show zeza version and exit. | Sort naturally by version-like numbers. |
+| `-T` | Display z/OS file tags (state and codeset). | Set tab stops for column output. |
 
 Zeza already displays human-readable sizes by default. Use `--sort=version` or `--version-sort` for GNU `ls -v`-style sorting.
 
-Options with familiar GNU `ls` meanings include `-a`, `-A`, `-d`, `-F`, `-H`, `-i`, `-L`, `-p`, `-P`, `-R`, `-r`, `-S`, `-T`, and `-X`. In zeza, `-T COLS` expands tabs in displayed filenames to the requested tab stops; use `--tags` for z/OS file tags. Icons are available through the long-only `--icons` option; `-i` means inode, as in GNU `ls`.
+Options with familiar GNU `ls` meanings include `-a`, `-A`, `-d`, `-F`, `-H`, `-i`, `-L`, `-p`, `-P`, `-R`, `-r`, `-S`, and `-X`. Use `--tabsize COLS` to expand tabs in displayed filenames; z/OS tags are shown with `-T`/`--tags`. Icons are available through the long-only `--icons` option; `-i` means inode, as in GNU `ls`.
 
 Directory entries are **not sorted by default**; zeza preserves the order returned by the filesystem, which can vary. Use `--sort=name` for alphabetical order, or choose another key with `--sort`.
 
 ## Sample Output
 
-Running `zeza.py -la --tags -gD` inside a z/OS UNIX Git repository (note how `-D` only prints the dataset on the first entry or when a file/directory crosses into a different zFS dataset):
+Running `zeza.py -la -T -gD` inside a z/OS UNIX Git repository (note how `-D` only prints the dataset on the first entry or when a file/directory crosses into a different zFS dataset):
 
 ```text
 . [ZOWE.ZFS.USERS] on  main:
@@ -104,8 +105,8 @@ alias zeza='/path/to/zeza/zeza.py'
 # Common workflow shortcuts
 alias ll='zeza -l --group-directories-first --sort=name' # Long listing with dirs first
 alias la='zeza -la --sort=name'                         # Long listing including hidden files
-alias lt='zeza -la --tags --sort=name'                  # Long listing with z/OS file tags
-alias lg='zeza -la --tags -g --sort=name'               # Long listing with tags and Git status
+alias lt='zeza -la -T --sort=name'                      # Long listing with z/OS file tags
+alias lg='zeza -la -T -g --sort=name'                   # Long listing with tags and Git status
 alias lzd='zeza -lD --sort=name'                        # Show underlying zFS datasets
 alias lx='zeza -lx --sort=name'                         # Show z/OS extended attributes
 alias ltree='zeza --tree --level 2 --sort=name'         # Recursive tree view (2 levels deep)
@@ -151,8 +152,8 @@ Or use `zotman zeza` from the zopen environment.
 | `-J`, `--json FILE` | Export directory listing data to a specified JSON file. |
 | `-e`, `--ext EXT` | Filter by comma-separated file extensions (e.g., txt,rex,c). |
 | `--regex PATTERN` | Filter files matching a regular expression. |
-| `-T`, `--tabsize COLS` | Set tab stops at the specified number of columns. |
-| `--tags` | Display z/OS file tags (state, codeset). |
+| `-T`, `--tags` | Display z/OS file tags (state, codeset). |
+| `--tabsize COLS` | Set tab stops at the specified number of columns. |
 | `-x`, `--extattr` | Display z/OS extended attributes (APF, program control, etc.). |
 | `--tree` | Display output in a recursive tree topology. |
 | `-R`, `--recursive` | List subdirectories recursively. |
@@ -262,6 +263,7 @@ chmod 755 zeza.py
 
 ## Change History
 
+* **2026-12-07**: Restored `-T` as the z/OS file-tag option; GNU-style tab sizing is available via `--tabsize` (v2.0.0).
 * **2026-12-07**: Added conventional `ls` short-option meanings for inode, recursion, symlink dereferencing, and tab stops; added recursive, symlink, file-indicator, and extension/version-sort options; `-a` now includes `.` and `..`; default sorting is now disabled (v1.8.0).
 * **2026-12-07**: Disabled automatic ANSI colors and the interactive TUI on 3270/line-mode terminals (v1.7.1).
 * **2026-11-18**: Added `Save Columns` option (`save_columns`, default: `OFF`) in the `o` Settings menu to optionally enable `s: Save` in the `v` Columns Menu; fixed line 2 background bleed in TUI popups using `curses.ACS_HLINE`; added interactive TUI modals for `chtag` (`u`), `chmod` (`p`), `extattr` (`x`), `mkdir` (`m`), and new file creation (`A`); added live `ISO8859-1`/`IBM-1047`/Hex dump switching (`c`, `h`) in the TUI file viewer; added `PgUp`/`PgDn`/`Home`/`End`, `.` dotfile toggle, and `d` group-directories-first in TUI; added CLI `--group-directories-first` and `-L`/`--level` tree depth options (v1.7.0).

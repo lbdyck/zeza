@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zeza"
-version = "1.8.0"
+version = "2.0.0"
 description = "Modern eza-inspired file listing utility for IBM z/OS UNIX"
 readme = "README.md"
 requires-python = ">=3.8"

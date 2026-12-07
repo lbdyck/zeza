@@ -30,8 +30,8 @@ CLI Options:
   -J, --json FILE       Export directory listing data to a specified JSON file.
   -e, --ext EXT         Filter by comma-separated file extensions (e.g., txt,rex,c).
   --regex PATTERN       Filter files matching a regular expression.
-  -T, --tabsize COLS    Set tab stops at the specified number of columns.
-  --tags                Display z/OS file tags (state, codeset).
+  -T, --tags            Display z/OS file tags (state, codeset).
+  --tabsize COLS        Set tab stops at the specified number of columns.
   -x, --extattr         Display z/OS extended attributes (APF, program control, etc.).
   --tree                Display output in a recursive tree topology.
   -R, --recursive       List subdirectories recursively.
@@ -128,7 +128,7 @@ except ImportError:
     curses = None
 from datetime import datetime
 
-__version__ = "1.8.0"
+__version__ = "2.0.0"
 VERSION = __version__
 CMD_NAME = os.path.basename(sys.argv[0])
 
@@ -2086,8 +2086,8 @@ def main():
     parser.add_argument('-J', '--json', metavar='FILE')
     parser.add_argument('-e', '--ext', metavar='EXT')
     parser.add_argument('--regex', metavar='PATTERN')
-    parser.add_argument('--tags', action='store_true')
-    parser.add_argument('-T', '--tabsize', type=int, default=8, metavar='COLS',
+    parser.add_argument('-T', '--tags', action='store_true')
+    parser.add_argument('--tabsize', type=int, default=8, metavar='COLS',
                         help="Set tab stops at every COLS columns")
     parser.add_argument('-x', '--extattr', action='store_true')
     parser.add_argument('--tree', action='store_true', help="Display recursive directory tree")

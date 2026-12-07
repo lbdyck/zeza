@@ -1,4 +1,4 @@
-.TH ZEZA 1 "December 2026" "zeza 1.8.0" "User Commands"
+.TH ZEZA 1 "December 2026" "zeza 2.0.0" "User Commands"
 .SH NAME
 zeza \- modern eza-inspired file listing utility for IBM z/OS UNIX
 .SH SYNOPSIS
@@ -53,6 +53,12 @@ In zeza, display z/OS extended attributes. GNU
 .B ls
 uses \fB\-x\fR for row-wise, horizontal listing layout.
 .TP
+.B \-T
+In zeza, display z/OS file tags. GNU
+.B ls
+uses \fB\-T\fR to set tab stops for column output; use zeza's
+\fB\-\-tabsize COLS\fR for tab expansion in displayed filenames.
+.TP
 .B \-h
 In zeza, display help. GNU
 .B ls
@@ -80,11 +86,10 @@ meanings include
 .BR \-R ,
 .BR \-r ,
 .BR \-S ,
-.BR \-T ,
 and
 .BR \-X .
-In zeza, \fB\-T COLS\fR expands tabs in displayed filenames to the
-requested tab stops. The z/OS tag option is \fB\-\-tags\fR.
+Use \fB\-\-tabsize COLS\fR to expand tabs in displayed filenames to the
+requested tab stops.
 .PP
 Directory entries are not sorted by default; zeza preserves the order
 returned by the filesystem, which can vary. Use \fB\-\-sort=name\fR for
@@ -152,12 +157,12 @@ Filter files by a comma-separated list of file extensions (for example,
 .BI "\-\-regex " PATTERN
 Filter files matching the specified regular expression \fIPATTERN\fR.
 .TP
-.BI "\-T, \-\-tabsize " COLS
-Set tab stops at every \fICOLS\fR columns when displaying names.
-.TP
-.B \-\-tags
+.BR \-T ", " \-\-tags
 Display z/OS UNIX file tag state (\fBt\fR, \fBb\fR, \fBm\fR, \fB\-\fR)
 and character codeset (such as \fBIBM-1047\fR or \fBISO8859-1\fR).
+.TP
+.BI "\-\-tabsize " COLS
+Set tab stops at every \fICOLS\fR columns when displaying names.
 .TP
 .BR \-x ", " \-\-extattr
 Display z/OS extended attributes in \fB[apsl]\fR badge format (APF

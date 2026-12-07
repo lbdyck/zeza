@@ -19,7 +19,7 @@ class LsCompatibilityTests(unittest.TestCase):
                 zeza.main()
         return output.getvalue()
 
-    def test_short_flags_use_ls_meanings(self):
+    def test_short_option_mappings_are_documented(self):
         help_output = io.StringIO()
         with patch.object(sys, 'argv', ['zeza', '--help']):
             with redirect_stderr(io.StringIO()), redirect_stdout(help_output):
@@ -30,8 +30,15 @@ class LsCompatibilityTests(unittest.TestCase):
         help_text = help_output.getvalue()
         self.assertIn('-i, --inode', help_text)
         self.assertIn('-R, --recursive', help_text)
-        self.assertIn('-T, --tabsize COLS', help_text)
+        self.assertIn('-T, --tags', help_text)
+        self.assertIn('--tabsize COLS', help_text)
         self.assertIn('-L, --dereference', help_text)
+
+    def test_t_displays_zos_tag_column(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = self.run_zeza('-T', '--oneline', directory)
+
+        self.assertIn('Tag Info', output)
 
     def test_all_and_almost_all_dot_entries(self):
         with tempfile.TemporaryDirectory() as directory:
