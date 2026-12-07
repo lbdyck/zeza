@@ -121,7 +121,7 @@ except ImportError:
     curses = None
 from datetime import datetime
 
-__version__ = "1.7.0"
+__version__ = "1.7.1"
 VERSION = __version__
 CMD_NAME = os.path.basename(sys.argv[0])
 
