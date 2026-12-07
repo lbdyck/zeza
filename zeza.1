@@ -1,6 +1,6 @@
-.TH ZEZA 1 "December 2026" "zeza 1.7.1" "User Commands"
+.TH ZEZA 1 "December 2026" "zeza 1.8.0" "User Commands"
 .SH NAME
-zeza \- modern eza-inspired file listing utility for IBM z/OS USS
+zeza \- modern eza-inspired file listing utility for IBM z/OS UNIX
 .SH SYNOPSIS
 .B zeza.py
 [\fIOPTIONS\fR]
@@ -9,8 +9,8 @@ zeza \- modern eza-inspired file listing utility for IBM z/OS USS
 .B zeza
 is a feature-rich Python implementation inspired by the
 .B eza
-directory listing utility and tailored specifically for IBM z/OS UNIX
-System Services (USS).
+directory listing utility and tailored specifically for IBM
+z/OS UNIX.
 .PP
 It combines modern file listing capabilities with z/OS-specific features
 including colorized terminal output, EBCDIC and ASCII file tag awareness
@@ -25,6 +25,70 @@ browsing, sorting, filtering, dynamically adding or removing display
 columns, inspecting, viewing files in ASCII/EBCDIC/Hex, modifying z/OS
 attributes (\fBchtag\fR, \fBextattr\fR, \fBchmod\fR), editing, and managing
 files directly on the mainframe.
+.SH ZEZA AND GNU LS
+.B zeza
+is a z/OS UNIX-focused, eza-inspired utility, not a drop-in replacement
+for GNU
+.BR ls (1).
+It supports a selected set of familiar GNU
+.B ls
+options while retaining z/OS-specific features and zeza-specific
+short-option meanings.
+.PP
+The following short options intentionally differ from GNU
+.BR ls :
+.TP
+.B \-g
+In zeza, display Git status badges and the branch. GNU
+.B ls
+uses \fB\-g\fR for long format without the owner field.
+.TP
+.B \-b
+In zeza, display sizes in 512-byte blocks. GNU
+.B ls
+uses \fB\-b\fR to escape non-printing filename characters.
+.TP
+.B \-x
+In zeza, display z/OS extended attributes. GNU
+.B ls
+uses \fB\-x\fR for row-wise, horizontal listing layout.
+.TP
+.B \-h
+In zeza, display help. GNU
+.B ls
+uses \fB\-h\fR with long format for human-readable sizes; zeza displays
+human-readable sizes by default.
+.TP
+.B \-v
+In zeza, display version information and exit. GNU
+.B ls
+uses \fB\-v\fR for natural version sorting. In zeza, use
+\fB\-\-sort=version\fR or \fB\-\-version-sort\fR for that sort order.
+.PP
+Options with familiar GNU
+.B ls
+meanings include
+.BR \-a ,
+.BR \-A ,
+.BR \-d ,
+.BR \-F ,
+.BR \-H ,
+.BR \-i ,
+.BR \-L ,
+.BR \-p ,
+.BR \-P ,
+.BR \-R ,
+.BR \-r ,
+.BR \-S ,
+.BR \-T ,
+and
+.BR \-X .
+In zeza, \fB\-T COLS\fR expands tabs in displayed filenames to the
+requested tab stops. The z/OS tag option is \fB\-\-tags\fR.
+.PP
+Directory entries are not sorted by default; zeza preserves the order
+returned by the filesystem, which can vary. Use \fB\-\-sort=name\fR for
+alphabetical order.
 .SH POSITIONAL ARGUMENTS
 .TP
 .I paths
@@ -35,8 +99,10 @@ One or more files or directories to display (default: current directory).
 Display help information and exit.
 .TP
 .BR \-a ", " \-\-all
-Show hidden files (entries starting with \fB.\fR). The parent directory
-(\fB..\fR) is pinned to the top of directory listings.
+Show hidden files, including \fB.\fR and \fB..\fR.
+.TP
+.BR \-A ", " \-\-almost\-all
+Show hidden files except \fB.\fR and \fB..\fR.
 .TP
 .BR \-l ", " \-\-long
 Display extended metadata (permissions, ACL indicator, hard links, owner,
@@ -58,11 +124,11 @@ time when combined with \fB\-t\fR.
 Display status change time (\fBctime\fR) in long view, and sort by status
 change time when combined with \fB\-t\fR.
 .TP
-.BR \-i ", " \-\-icons
-Display Nerd Font file-type icons next to filenames.
-.TP
-.B \-\-inode
+.BR \-i ", " \-\-inode
 Display the file serial number (inode).
+.TP
+.B \-\-icons
+Display Nerd Font file-type icons next to filenames.
 .TP
 .BR \-O ", " \-\-octal
 Display file permissions in 4-digit octal format alongside symbolic
@@ -83,11 +149,14 @@ Export the directory listing and metadata as structured JSON to \fIFILE\fR.
 Filter files by a comma-separated list of file extensions (for example,
 \fBtxt,rex,py\fR). Directories are still shown during traversal.
 .TP
-.BI "\-R, \-\-regex " PATTERN
+.BI "\-\-regex " PATTERN
 Filter files matching the specified regular expression \fIPATTERN\fR.
 .TP
-.BR \-T ", " \-\-tags
-Display z/OS USS file tag state (\fBt\fR, \fBb\fR, \fBm\fR, \fB\-\fR)
+.BI "\-T, \-\-tabsize " COLS
+Set tab stops at every \fICOLS\fR columns when displaying names.
+.TP
+.B \-\-tags
+Display z/OS UNIX file tag state (\fBt\fR, \fBb\fR, \fBm\fR, \fB\-\fR)
 and character codeset (such as \fBIBM-1047\fR or \fBISO8859-1\fR).
 .TP
 .BR \-x ", " \-\-extattr
@@ -97,8 +166,28 @@ authorized, program controlled, shared address space, shared library).
 .B \-\-tree
 Display directories and their contents in a recursive tree hierarchy.
 .TP
-.BI "\-L, \-\-level " DEPTH
+.BR \-R ", " \-\-recursive
+List subdirectories recursively using separate directory sections.
+.TP
+.BI "\-\-level " DEPTH
 Limit the recursion depth when displaying a directory tree with \fB\-\-tree\fR.
+.TP
+.BR \-H ", " \-\-dereference\-command\-line
+Follow symbolic links specified as command-line paths.
+.TP
+.BR \-L ", " \-\-dereference
+Follow all symbolic links.
+.TP
+.BR \-P ", " \-\-no\-dereference
+Do not follow symbolic links (the default).
+.TP
+.BR \-F ", " \-\-classify
+Append file-type indicators: \fB/\fR for directories, \fB*\fR for
+executables, \fB@\fR for symbolic links, \fB|\fR for FIFOs, and \fB=\fR
+for sockets.
+.TP
+.BR \-p ", " \-\-indicator\-slash
+Append \fB/\fR to directory names.
 .TP
 .B \-\-group\-directories\-first
 List directories before regular files across any active sort order.
@@ -108,6 +197,17 @@ List directories themselves rather than their contents.
 .TP
 .BR \-S ", " \-\-sort\-size
 Sort entries by file size (largest first).
+.TP
+.BR \-X ", " \-\-sort\-extension
+Sort entries by file extension.
+.TP
+.BI "\-\-sort " KEY
+Sort by \fBnone\fR, \fBname\fR, \fBextension\fR, \fBsize\fR, \fBtime\fR,
+or \fBversion\fR. The default is \fBnone\fR, preserving filesystem order.
+.TP
+.B \-\-version\-sort
+Sort naturally by numbers in filenames. Use \fB\-\-sort=version\fR as an
+equivalent; \fB\-v\fR remains the version-information option.
 .TP
 .BR \-r ", " \-\-reverse
 Reverse the active sort order.
@@ -184,7 +284,7 @@ Change file permissions (\fBchmod\fR) using a centered popup dialog
 pre-filled with the file's current 4-digit octal mode.
 .TP
 .B u
-Change the z/OS USS file tag (\fBchtag\fR) using a centered popup menu
+Change the z/OS UNIX file tag (\fBchtag\fR) using a centered popup menu
 supporting \fBISO8859-1\fR, \fBIBM-1047\fR, \fBUTF-8\fR, custom codesets,
 binary (\fB\-b\fR), mixed (\fB\-m\fR), or tag removal (\fB\-r\fR).
 .TP
@@ -312,9 +412,12 @@ Execution interrupted by the user (\fBCtrl+C\fR / \fBSIGINT\fR).
 .SH EXAMPLES
 .TP
 .B zeza.py
-List files in the current directory in a multi-column grid.
+List files in the current directory in filesystem order in a multi-column grid.
 .TP
-.B zeza.py \-laTgD \-\-group\-directories\-first
+.B zeza.py \-\-sort=name
+List files in the current directory alphabetically.
+.TP
+.B zeza.py \-la \-\-tags \-gD \-\-group\-directories\-first
 Show all files in long format with directories grouped first, Git status,
 z/OS file tags, and underlying zFS dataset names (shown when the dataset
 changes).
@@ -323,7 +426,7 @@ changes).
 List REXX and Python files sorted by newest modification time alongside
 z/OS extended attributes.
 .TP
-.B zeza.py \-\-tree \-L 2
+.B zeza.py \-\-tree \-\-level 2
 Display a recursive directory tree limited to 2 levels deep.
 .TP
 .B zeza.py \-\-tui

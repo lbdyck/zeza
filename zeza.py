@@ -5,34 +5,41 @@
 zeza.py (Python eza clone for z/OS)
 
 Description:
-  A feature-rich Python clone of the eza (modern ls) utility specifically tailored 
-  for IBM z/OS UNIX System Services (USS). It provides robust colorized terminal output, 
-  native EBCDIC/ASCII tag support (chtag), extended attribute inspection (extattr), 
-  zFS dataset resolution, and Git status integration. 
+  A feature-rich Python clone of the eza (modern ls) utility specifically tailored
+  for IBM z/OS UNIX. It provides robust colorized terminal output,
+  native EBCDIC/ASCII tag support (chtag), extended attribute inspection (extattr),
+  zFS dataset resolution, and Git status integration.
 
   It features both a standard CLI format and an interactive full-screen Text User Interface 
   (TUI) for navigating, sorting, filtering, editing, and managing files on the mainframe.
 
 CLI Options:
   paths                 Files or directories to list (default: current directory).
-  -a, --all             Show hidden files (starting with .).
+  -a, --all             Show hidden files including . and ...
+  -A, --almost-all      Show hidden files except . and ...
   -l, --long            Display extended metadata (perms, links, owner, group, size, time).
   -g, --git             Show Git status badges and the current branch.
   -t, --time            Sort by modification time (newest first).
   -u, --access          Sort/display by last access time (atime).
   -c, --ctime           Sort/display by status change time (ctime).
-  -i, --icons           Display Nerd Font icons next to filenames.
-  --inode               Display the file serial number (inode).
+  -i, --inode           Display the file serial number (inode).
+  --icons               Display Nerd Font icons next to filenames.
   -O, --octal           Display file permissions in octal format.
   -n, --numeric         List numeric UIDs and GIDs instead of names.
   -b, --blocks          Display file sizes in 512-byte blocks instead of bytes.
   -J, --json FILE       Export directory listing data to a specified JSON file.
   -e, --ext EXT         Filter by comma-separated file extensions (e.g., txt,rex,c).
-  -R, --regex PATTERN   Filter files matching a regular expression.
-  -T, --tags            Display z/OS file tags (state, codeset).
+  --regex PATTERN       Filter files matching a regular expression.
+  -T, --tabsize COLS    Set tab stops at the specified number of columns.
+  --tags                Display z/OS file tags (state, codeset).
   -x, --extattr         Display z/OS extended attributes (APF, program control, etc.).
   --tree                Display output in a recursive tree topology.
-  -L, --level DEPTH     Limit the recursion depth of the tree display.
+  -R, --recursive       List subdirectories recursively.
+  --level DEPTH         Limit the recursion depth of the tree display.
+  -H / -L / -P           Control symbolic-link dereferencing.
+  -F / -p                Append file-type indicators / directory slashes.
+  --sort KEY             Sort by name, extension, size, time, version, or none (default).
+  -X / --version-sort    Sort by extension / version-like numbers.
   --group-directories-first
                         List directories before regular files.
   -d, --directory       List directories themselves, not their contents.
@@ -121,7 +128,7 @@ except ImportError:
     curses = None
 from datetime import datetime
 
-__version__ = "1.7.1"
+__version__ = "1.8.0"
 VERSION = __version__
 CMD_NAME = os.path.basename(sys.argv[0])
 
@@ -371,6 +378,29 @@ def format_extattr_badge(ext_info):
     if not ext_info: return f"{COLORS['extattr']}[----]{COLORS['reset']} "
     return f"{COLORS['extattr']}[{''.join(ext_info[:4])}]{COLORS['reset']} "
 
+def stat_path(path, args, command_line=False):
+    follow_mode = getattr(args, 'follow_symlinks', 'never')
+    if follow_mode == 'all' or (command_line and follow_mode == 'command-line'):
+        return os.stat(path)
+    return os.lstat(path)
+
+def natural_sort_key(value):
+    return tuple(
+        (1, int(part)) if part.isdigit() else (0, part.lower())
+        for part in re.split(r'(\d+)', value)
+    )
+
+def file_indicator(mode, args):
+    if getattr(args, 'classify', False):
+        if stat.S_ISDIR(mode): return '/'
+        if stat.S_ISLNK(mode): return '@'
+        if stat.S_ISFIFO(mode): return '|'
+        if stat.S_ISSOCK(mode): return '='
+        if stat.S_ISREG(mode) and mode & 0o111: return '*'
+    if getattr(args, 'slash_dirs', False) and stat.S_ISDIR(mode):
+        return '/'
+    return ''
+
 def get_header_str(args, force_long=False):
     out = ""
     if args.inode:
@@ -458,6 +488,8 @@ def format_entry(entry, st, path, rel_path, g_stats, tags, x_stats, acls, args,
                  t_pfx="", force_long=False, show_dsn=None):
     color = get_color(st.st_mode)
     icon = f"{get_icon(entry, st.st_mode)} " if args.icons else ""
+    display_name = entry.expandtabs(getattr(args, 'tabsize', 8))
+    indicator = file_indicator(st.st_mode, args)
     
     inode_str = f"{COLORS['inode']}{st.st_ino:<10}{COLORS['reset']} " if args.inode else ""
     octal_str = f"{COLORS['perms']}{oct(st.st_mode)[-4:]:>5}{COLORS['reset']} " if args.octal else ""
@@ -509,31 +541,37 @@ def format_entry(entry, st, path, rel_path, g_stats, tags, x_stats, acls, args,
             out += f"{COLORS['time']}{time_str}{COLORS['reset']} "
         out += f"{git_badge}{tag_badge}{x_badge}"
         out += f"{COLORS['tree_line']}{t_pfx}{COLORS['reset']}"
-        out += f"{color}{icon}{entry}{COLORS['reset']}{sym_tgt}"
+        out += f"{color}{icon}{display_name}{indicator}{COLORS['reset']}{sym_tgt}"
         return out, 0
     else:
         out = inode_str + f"{git_badge}{tag_badge}{x_badge}"
         out += f"{COLORS['tree_line']}{t_pfx}{COLORS['reset']}"
-        out += f"{color}{icon}{entry}{COLORS['reset']}{sym_tgt}"
+        out += f"{color}{icon}{display_name}{indicator}{COLORS['reset']}{sym_tgt}"
         vlen = 11 if args.inode else 0
         vlen += 3 if args.git else 0
         vlen += 13 if args.tags else 0
         vlen += 7 if args.extattr else 0
         vlen += len(t_pfx) + (2 if args.icons else 0)
-        vlen += len(entry) + tgt_vis_len
+        vlen += len(display_name) + len(indicator) + tgt_vis_len
         return out, vlen
 
-def process_directory(target_dir, args, g_stats, prefix="", r_base="", root=True, last_dsn=None, depth=1):
+def process_directory(target_dir, args, g_stats, prefix="", r_base="", root=True,
+                      last_dsn=None, depth=1, recursion_ancestors=None):
     contents = []
+    if recursion_ancestors is None:
+        recursion_ancestors = set()
+    current_realpath = os.path.realpath(target_dir)
+    current_ancestors = recursion_ancestors | {current_realpath}
+
     try: raw_entries = os.listdir(target_dir)
     except PermissionError:
         print(f"{prefix}{CMD_NAME}: permission denied '{target_dir}'", file=sys.stderr)
         return contents
 
-    if not args.all:
+    if not args.all and not args.almost_all:
         raw_entries = [e for e in raw_entries if not e.startswith('.')]
-    elif root:
-        if '..' not in raw_entries: raw_entries.append('..')
+    if args.all:
+        raw_entries = ['.', '..'] + raw_entries
 
     zos_tags = get_zos_tags(target_dir) if args.tags else {}
     x_stats = get_extattrs(target_dir, raw_entries) if args.extattr else {}
@@ -541,11 +579,12 @@ def process_directory(target_dir, args, g_stats, prefix="", r_base="", root=True
 
     entries_with_stats = []
     for entry in raw_entries:
-        if entry == '..': p = os.path.dirname(os.path.abspath(target_dir))
+        if entry == '.': p = target_dir
+        elif entry == '..': p = os.path.dirname(os.path.abspath(target_dir))
         else: p = os.path.join(target_dir, entry)
             
         try:
-            st = os.lstat(p)
+            st = stat_path(p, args)
             if args.allowed_exts and not stat.S_ISDIR(st.st_mode):
                 if not entry.lower().endswith(args.allowed_exts): continue
             if args.regex_pattern and not stat.S_ISDIR(st.st_mode):
@@ -553,25 +592,29 @@ def process_directory(target_dir, args, g_stats, prefix="", r_base="", root=True
             entries_with_stats.append((entry, st, p))
         except OSError: continue
 
-    dots = [e for e in entries_with_stats if e[0] == '..']
-    files = [e for e in entries_with_stats if e[0] != '..']
-    
-    if args.sort_size:
+    files = entries_with_stats
+    sort_mode = args.sort
+    if args.sort_size or sort_mode == 'size':
         files.sort(key=lambda x: x[1].st_size, reverse=not args.reverse)
-    elif args.time:
+    elif args.time or sort_mode == 'time':
         if args.access: files.sort(key=lambda x: x[1].st_atime, reverse=not args.reverse)
         elif args.ctime: files.sort(key=lambda x: x[1].st_ctime, reverse=not args.reverse)
         else: files.sort(key=lambda x: x[1].st_mtime, reverse=not args.reverse)
+    elif sort_mode == 'extension':
+        files.sort(key=lambda x: (os.path.splitext(x[0])[1].lower(), x[0].lower()),
+                   reverse=args.reverse)
+    elif sort_mode == 'version':
+        files.sort(key=lambda x: natural_sort_key(x[0]), reverse=args.reverse)
+    elif sort_mode == 'none':
+        if args.reverse:
+            files.reverse()
     else:
         files.sort(key=lambda x: x[0].lower(), reverse=args.reverse)
 
     if getattr(args, 'group_directories_first', False):
         files.sort(key=lambda x: 0 if stat.S_ISDIR(x[1].st_mode) else 1)
         
-    if args.reverse and not args.sort_size and not args.time:
-        entries_with_stats = files + dots
-    else:
-        entries_with_stats = dots + files
+    entries_with_stats = files
 
     if last_dsn is None:
         last_dsn = [None]
@@ -603,15 +646,46 @@ def process_directory(target_dir, args, g_stats, prefix="", r_base="", root=True
         )
             
         max_lvl = getattr(args, 'level', None)
-        if args.tree and stat.S_ISDIR(st.st_mode) and entry != '..' and (max_lvl is None or depth < max_lvl):
+        child_realpath = os.path.realpath(path)
+        if (args.tree and stat.S_ISDIR(st.st_mode) and entry not in ('.', '..')
+                and child_realpath not in current_ancestors
+                and (max_lvl is None or depth < max_lvl)):
             extension = "    " if is_last else "\u2502   "
             children = process_directory(
-                path, args, g_stats, prefix + extension, rel_path, root=False, last_dsn=last_dsn, depth=depth + 1
+                path, args, g_stats, prefix + extension, rel_path, root=False,
+                last_dsn=last_dsn, depth=depth + 1,
+                recursion_ancestors=current_ancestors
             )
             item_data["children"] = children
         contents.append(item_data)
 
-    if not (args.long or args.tree or args.oneline) and root: print_grid(short_items)
+    if not (args.long or args.tree or args.oneline) and (root or args.recursive):
+        print_grid(short_items)
+
+    if args.recursive and not args.tree:
+        for entry, _, path in entries_with_stats:
+            if entry in ('.', '..'):
+                continue
+            try:
+                child_stat = stat_path(path, args)
+            except OSError:
+                continue
+            if not stat.S_ISDIR(child_stat.st_mode):
+                continue
+            child_realpath = os.path.realpath(path)
+            if child_realpath in current_ancestors:
+                continue
+            print(f"\n{path}:")
+            if args.long or args.oneline:
+                hdr_str = get_header_str(args)
+                print(f"\033[1;4m{hdr_str}\033[0m" if args.use_color else hdr_str)
+            children = process_directory(
+                path, args, g_stats, root=False, last_dsn=last_dsn,
+                recursion_ancestors=current_ancestors
+            )
+            item = next((data for data in contents if data["name"] == entry), None)
+            if item is not None:
+                item["children"] = children
     return contents
 
 # ==============================================================================
@@ -1445,7 +1519,7 @@ def show_file_info(stdscr, entry, st, path):
         f"Hard Links       : {st.st_nlink}",
         f"Device ID        : {st.st_dev}",
         "",
-        "--- z/OS USS Attributes ---",
+        "--- z/OS UNIX Attributes ---",
         f"File Tag (chtag) : {tag_str}",
         f"ExtAttr          : {ext_str}",
         f"zFS Dataset      : {dsn_val}",
@@ -1640,7 +1714,7 @@ def tui_loop(stdscr, start_paths, args):
     initial_dir = current_dir
     prev_dir = None
     sel_idx, top_idx = 0, 0
-    sort_by = 'time' if args.time else 'size' if args.sort_size else 'name'
+    sort_by = 'time' if args.time else 'size' if args.sort_size else args.sort
     sort_rev = args.reverse
     current_filter = ""
     
@@ -1703,8 +1777,10 @@ def tui_loop(stdscr, start_paths, args):
                 raw = []
                 stdscr.addstr(1, 0, f"Error: {e}")
                 
-            if not args.all:
+            if not args.all and not args.almost_all:
                 raw = [e for e in raw if not e.startswith('.')]
+            if args.all:
+                raw = ['.'] + raw
                 
             if explicit_files and current_dir == initial_dir:
                 raw = [e for e in raw if e in explicit_files or e == '..']
@@ -1730,7 +1806,7 @@ def tui_loop(stdscr, start_paths, args):
             if entry == '..': continue 
             
             p = os.path.join(current_dir, entry)
-            try: raw_files.append((entry, os.lstat(p), p))
+            try: raw_files.append((entry, stat_path(p, args), p))
             except: pass
             
         if sort_by == 'size':
@@ -1741,6 +1817,14 @@ def tui_loop(stdscr, start_paths, args):
             raw_files.sort(key=lambda x: x[1].st_atime, reverse=not sort_rev)
         elif sort_by == 'ctime':
             raw_files.sort(key=lambda x: x[1].st_ctime, reverse=not sort_rev)
+        elif sort_by == 'extension':
+            raw_files.sort(key=lambda x: (os.path.splitext(x[0])[1].lower(), x[0].lower()),
+                           reverse=sort_rev)
+        elif sort_by == 'version':
+            raw_files.sort(key=lambda x: natural_sort_key(x[0]), reverse=sort_rev)
+        elif sort_by == 'none':
+            if sort_rev:
+                raw_files.reverse()
         else:
             raw_files.sort(key=lambda x: x[0].lower(), reverse=sort_rev)
 
@@ -1823,6 +1907,7 @@ def tui_loop(stdscr, start_paths, args):
         elif k == curses.KEY_HOME: sel_idx = 0
         elif k == curses.KEY_END: sel_idx = len(items) - 1
         elif k == ord('.'):
+            args.almost_all = False
             args.all = not args.all
             prev_dir = None
         elif k == ord('d'):
@@ -1984,29 +2069,59 @@ def main():
     
     parser = argparse.ArgumentParser(description="Python eza clone for z/OS (TUI Config saved to ~/.pyeza.json)")
     parser.add_argument('paths', nargs='*', default=['.'])
-    parser.add_argument('-a', '--all', action='store_true')
+    parser.add_argument('-a', '--all', action='store_true',
+                        help="Include . and .. as well as hidden files")
+    parser.add_argument('-A', '--almost-all', action='store_true',
+                        help="Show hidden files except . and ..")
     parser.add_argument('-l', '--long', action='store_true')
     parser.add_argument('-g', '--git', action='store_true')
     parser.add_argument('-t', '--time', action='store_true')
     parser.add_argument('-u', '--access', action='store_true')
     parser.add_argument('-c', '--ctime', action='store_true')
-    parser.add_argument('-i', '--icons', action='store_true')
-    parser.add_argument('--inode', action='store_true')
+    parser.add_argument('-i', '--inode', action='store_true')
+    parser.add_argument('--icons', action='store_true')
     parser.add_argument('-O', '--octal', action='store_true')
     parser.add_argument('-n', '--numeric', action='store_true')
     parser.add_argument('-b', '--blocks', action='store_true')
     parser.add_argument('-J', '--json', metavar='FILE')
     parser.add_argument('-e', '--ext', metavar='EXT')
-    parser.add_argument('-R', '--regex', metavar='PATTERN')
-    parser.add_argument('-T', '--tags', action='store_true')
+    parser.add_argument('--regex', metavar='PATTERN')
+    parser.add_argument('--tags', action='store_true')
+    parser.add_argument('-T', '--tabsize', type=int, default=8, metavar='COLS',
+                        help="Set tab stops at every COLS columns")
     parser.add_argument('-x', '--extattr', action='store_true')
     parser.add_argument('--tree', action='store_true', help="Display recursive directory tree")
-    parser.add_argument('-L', '--level', type=int, metavar='DEPTH',
+    parser.add_argument('-R', '--recursive', action='store_true',
+                        help="List subdirectories recursively")
+    parser.add_argument('--level', type=int, metavar='DEPTH',
                         help="Limit recursion depth of --tree")
+    follow_group = parser.add_mutually_exclusive_group()
+    follow_group.add_argument('-H', '--dereference-command-line', dest='follow_symlinks',
+                              action='store_const', const='command-line',
+                              help="Follow command-line symbolic links")
+    follow_group.add_argument('-L', '--dereference', dest='follow_symlinks',
+                              action='store_const', const='all',
+                              help="Follow all symbolic links")
+    follow_group.add_argument('-P', '--no-dereference', dest='follow_symlinks',
+                              action='store_const', const='never',
+                              help="Do not follow symbolic links (default)")
+    parser.set_defaults(follow_symlinks='never')
+    parser.add_argument('-F', '--classify', action='store_true',
+                        help="Append file-type indicators to names")
+    parser.add_argument('-p', '--indicator-slash', dest='slash_dirs', action='store_true',
+                        help="Append / to directory names")
     parser.add_argument('--group-directories-first', action='store_true',
                         help="List directories before regular files")
     parser.add_argument('-d', '--directory', action='store_true')
     parser.add_argument('-S', '--sort-size', action='store_true')
+    parser.add_argument('-X', '--sort-extension', dest='sort', action='store_const',
+                        const='extension', help="Sort by file extension")
+    parser.add_argument('--sort', choices=['none', 'name', 'extension', 'size', 'time', 'version'],
+                        default='none',
+                        help="Sort by the specified key (default: none)")
+    parser.add_argument('--version-sort', dest='sort', action='store_const', const='version',
+                        help="Sort naturally by version-like numbers in names")
+    parser.set_defaults(sort='none')
     parser.add_argument('-r', '--reverse', action='store_true')
     parser.add_argument('-1', '--oneline', action='store_true')
     parser.add_argument('-D', '--dsn', action='store_true', help="Show underlying zFS dataset names")
@@ -2015,12 +2130,17 @@ def main():
     parser.add_argument('--no-color', action='store_true',
                         help="Disable all terminal colors (same as --color=never)")
     parser.add_argument('-v', '--version', action='version',
-                        version=f"%(prog)s {VERSION} (z/OS USS)",
+                        version=f"%(prog)s {VERSION} (z/OS UNIX)",
                         help="Show program's version number and exit")
     parser.add_argument('--tui', action='store_true',
                         help="Launch the full-screen interface (not supported on 3270/line-mode terminals)")
     
     args = parser.parse_args()
+
+    if args.tabsize < 1:
+        parser.error("tab size must be a positive integer")
+    if args.tree and args.recursive:
+        parser.error("--tree and --recursive cannot be used together")
     
     if args.no_color or args.color == 'never' or 'NO_COLOR' in os.environ:
         args.use_color = False
@@ -2059,7 +2179,11 @@ def main():
     dir_paths = []
     
     for p in args.paths:
-        if os.path.isdir(p) and not args.directory:
+        try:
+            p_stat = stat_path(p, args, command_line=True)
+        except OSError:
+            p_stat = None
+        if p_stat and stat.S_ISDIR(p_stat.st_mode) and not args.directory:
             dir_paths.append(p)
         else:
             file_paths.append(p)
@@ -2075,7 +2199,7 @@ def main():
         
         for path in file_paths:
             try:
-                st = os.lstat(path)
+                st = stat_path(path, args, command_line=True)
                 t_stat, x_stat, acls = {}, {}, {}
                 
                 if args.long or args.oneline or args.tree:
@@ -2134,7 +2258,7 @@ def main():
     for i, path in enumerate(dir_paths):
         path_dict = {"target": path, "contents": []}
         
-        if len(args.paths) > 1 or args.git or args.tree or args.dsn:
+        if len(args.paths) > 1 or args.git or args.tree or args.dsn or args.recursive:
             header = f"{path}"
             if args.dsn:
                 dsn = get_zfs_dsn(path)

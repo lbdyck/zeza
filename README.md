@@ -1,6 +1,6 @@
 # zeza
 
-**A feature-rich Python clone of the `eza` (modern ls) utility specifically tailored for IBM z/OS UNIX System Services (USS).**
+**A feature-rich Python clone of the `eza` (modern ls) utility specifically tailored for IBM z/OS UNIX.**
 
 The command, repository, and default script are named `zeza`.
 
@@ -10,13 +10,32 @@ The command, repository, and default script are named `zeza`.
 
 It features both a standard CLI format and an interactive full-screen Text User Interface (TUI) for navigating, sorting, filtering, customizing columns, inspecting, editing, modifying z/OS attributes (`chtag`, `extattr`, `chmod`), and managing files directly on the mainframe.
 
+## Compatibility
+
+`zeza` is a z/OS UNIX-focused, eza-inspired utility, not a drop-in replacement for GNU `ls`. It supports a selected set of familiar GNU `ls` options, but preserves z/OS features and some zeza-specific short-option meanings.
+
+| Option | In zeza | In GNU `ls` |
+| :--- | :--- | :--- |
+| `-g` | Show Git status badges and branch. | Long format without the owner field. |
+| `-b` | Show sizes in 512-byte blocks. | Escape non-printing characters in filenames. |
+| `-x` | Show z/OS extended attributes. | List entries across rows rather than down columns. |
+| `-h` | Show help. | With long format, show human-readable sizes. |
+| `-v` | Show zeza version and exit. | Sort naturally by version-like numbers. |
+
+Zeza already displays human-readable sizes by default. Use `--sort=version` or `--version-sort` for GNU `ls -v`-style sorting.
+
+Options with familiar GNU `ls` meanings include `-a`, `-A`, `-d`, `-F`, `-H`, `-i`, `-L`, `-p`, `-P`, `-R`, `-r`, `-S`, `-T`, and `-X`. In zeza, `-T COLS` expands tabs in displayed filenames to the requested tab stops; use `--tags` for z/OS file tags. Icons are available through the long-only `--icons` option; `-i` means inode, as in GNU `ls`.
+
+Directory entries are **not sorted by default**; zeza preserves the order returned by the filesystem, which can vary. Use `--sort=name` for alphabetical order, or choose another key with `--sort`.
+
 ## Sample Output
 
-Running `zeza.py -laTgD` inside a z/OS USS Git repository (note how `-D` only prints the dataset on the first entry or when a file/directory crosses into a different zFS dataset):
+Running `zeza.py -la --tags -gD` inside a z/OS UNIX Git repository (note how `-D` only prints the dataset on the first entry or when a file/directory crosses into a different zFS dataset):
 
 ```text
 . [ZOWE.ZFS.USERS] on  main:
 Permissions Ln User     Group     Size Modified     Git Tag Info      Name  [Dataset]
+drwxr-xr-x   7 LBDYCK   ZOWEDEV   8.0K Nov 17 08:15 --                .   [ZOWE.ZFS.USERS]
 drwxr-xr-x  39 LBDYCK   ZOWEDEV   8.0K Nov 16 16:00 --                ..  [ZOWE.ZFS.USERS]
 drwxr-xr-x   7 LBDYCK   ZOWEDEV   8.0K Nov 17 08:15 --                .git
 -rw-r--r--   1 LBDYCK   ZOWEDEV   1.0K Nov 16 16:00 --  t UTF-8       LICENSE
@@ -27,12 +46,12 @@ drwxr-xr-x   7 LBDYCK   ZOWEDEV   8.0K Nov 17 08:15 --                .git
 
 ## Prerequisites
 
-* **Base z/OS USS Utilities:** Uses standard built-in z/OS commands (`ls`, `df`, `extattr`, `chtag`, `getfacl`) for metadata, file tagging, ACLs, and zFS mount resolution.
+* **Base z/OS UNIX Utilities:** Uses standard built-in z/OS commands (`ls`, `df`, `extattr`, `chtag`, `getfacl`) for metadata, file tagging, ACLs, and zFS mount resolution.
 * **Python 3:** Requires `python3` (such as IBM Open Enterprise SDK for Python or the [zopen community](https://zopen.community/) Python port).
 * **Optional Dependencies:**
   * `git` (via zopen community or Rocket) for `-g` / `--git` repository status and branch display.
   * `zotman` / `man-db` (via zopen community) for viewing and indexing the `ISO8859-1` `zeza.1` manpage natively.
-  * A [Nerd Font](https://www.nerdfonts.com/) installed on your local terminal emulator (e.g., Windows Terminal, iTerm2, WezTerm) if using `-i` / `--icons`.
+  * A [Nerd Font](https://www.nerdfonts.com/) installed on your local terminal emulator (e.g., Windows Terminal, iTerm2, WezTerm) if using `--icons`.
 
 ## Installation
 
@@ -83,13 +102,13 @@ For daily use, add `zeza.py` to your `PATH` (or symlink it) and add these conven
 alias zeza='/path/to/zeza/zeza.py'
 
 # Common workflow shortcuts
-alias ll='zeza -l --group-directories-first' # Long listing with dirs first
-alias la='zeza -la'                          # Long listing including hidden files
-alias lt='zeza -laT'                         # Long listing with z/OS file tags
-alias lg='zeza -laTg'                        # Long listing with file tags and Git status
-alias lzd='zeza -lD'                         # Show underlying zFS datasets when they change
-alias lx='zeza -lx'                          # Show z/OS extended attributes (APF, ProgCtl)
-alias ltree='zeza --tree -L 2'               # Recursive tree view (2 levels deep)
+alias ll='zeza -l --group-directories-first --sort=name' # Long listing with dirs first
+alias la='zeza -la --sort=name'                         # Long listing including hidden files
+alias lt='zeza -la --tags --sort=name'                  # Long listing with z/OS file tags
+alias lg='zeza -la --tags -g --sort=name'               # Long listing with tags and Git status
+alias lzd='zeza -lD --sort=name'                        # Show underlying zFS datasets
+alias lx='zeza -lx --sort=name'                         # Show z/OS extended attributes
+alias ltree='zeza --tree --level 2 --sort=name'         # Recursive tree view (2 levels deep)
 alias ztui='zeza --tui'                      # Launch interactive full-screen TUI
 ```
 
@@ -117,27 +136,38 @@ Or use `zotman zeza` from the zopen environment.
 | Flag | Description |
 | :--- | :--- |
 | `paths` | Files or directories to list (default: current directory). |
-| `-a`, `--all` | Show hidden files (starting with `.`). |
+| `-a`, `--all` | Show hidden files, including `.` and `..`. |
+| `-A`, `--almost-all` | Show hidden files except `.` and `..`. |
 | `-l`, `--long` | Display extended metadata (perms, links, owner, group, size, time). |
 | `-g`, `--git` | Show Git status badges and the current branch. |
 | `-t`, `--time` | Sort by modification time (newest first). |
 | `-u`, `--access` | Sort/display by last access time (atime). |
 | `-c`, `--ctime` | Sort/display by status change time (ctime). |
-| `-i`, `--icons` | Display Nerd Font icons next to filenames. |
-| `--inode` | Display the file serial number (inode). |
+| `-i`, `--inode` | Display the file serial number (inode). |
+| `--icons` | Display Nerd Font icons next to filenames. |
 | `-O`, `--octal` | Display file permissions in octal format. |
 | `-n`, `--numeric` | List numeric UIDs and GIDs instead of names. |
 | `-b`, `--blocks` | Display file sizes in 512-byte blocks instead of bytes. |
 | `-J`, `--json FILE` | Export directory listing data to a specified JSON file. |
 | `-e`, `--ext EXT` | Filter by comma-separated file extensions (e.g., txt,rex,c). |
-| `-R`, `--regex PATTERN` | Filter files matching a regular expression. |
-| `-T`, `--tags` | Display z/OS file tags (state, codeset). |
+| `--regex PATTERN` | Filter files matching a regular expression. |
+| `-T`, `--tabsize COLS` | Set tab stops at the specified number of columns. |
+| `--tags` | Display z/OS file tags (state, codeset). |
 | `-x`, `--extattr` | Display z/OS extended attributes (APF, program control, etc.). |
 | `--tree` | Display output in a recursive tree topology. |
-| `-L`, `--level DEPTH` | Limit the recursion depth of the `--tree` display. |
+| `-R`, `--recursive` | List subdirectories recursively. |
+| `--level DEPTH` | Limit the recursion depth of the `--tree` display. |
+| `-H`, `--dereference-command-line` | Follow symbolic links given as command-line paths. |
+| `-L`, `--dereference` | Follow all symbolic links. |
+| `-P`, `--no-dereference` | Do not follow symbolic links (default). |
+| `-F`, `--classify` | Append file-type indicators (`/`, `*`, `@`, `|`, `=`). |
+| `-p`, `--indicator-slash` | Append `/` to directory names. |
 | `--group-directories-first` | List directories before regular files across any sort order. |
 | `-d`, `--directory` | List directories themselves, not their contents. |
 | `-S`, `--sort-size` | Sort files by size (largest first). |
+| `-X`, `--sort-extension` | Sort by file extension. |
+| `--sort KEY` | Sort by `none`, `name`, `extension`, `size`, `time`, or `version` (default: `none`). |
+| `--sort=version`, `--version-sort` | Sort naturally by numbers in filenames (for example, `v2` before `v10`). |
 | `-r`, `--reverse` | Reverse the current sort order. |
 | `-1`, `--oneline` | Display one entry per line. |
 | `-D`, `--dsn` | Show underlying zFS dataset names (displayed on the first entry and whenever the dataset changes). |
@@ -212,9 +242,9 @@ When you save settings inside the TUI (by pressing `o` then `s`), preferences ar
 * `LS_COLORS`: Standard UNIX color definitions (`di`, `ex`, `ln`, `fi`) are automatically respected in CLI output.
 * `NO_COLOR`: If set in your environment, disables ANSI colors by default (per [no-color.org](https://no-color.org/)).
 
-## z/OS USS Encoding & Polyglot Header Note
+## z/OS UNIX Encoding & Polyglot Header Note
 
-On z/OS USS, ASCII tools like zopen `vim` and `git` expect source files to be encoded and tagged as `ISO8859-1` or `UTF-8`, whereas the z/OS kernel requires `IBM-1047` (EBCDIC) to parse `#!` shebang lines during direct execution.
+On z/OS UNIX, ASCII tools like zopen `vim` and `git` expect source files to be encoded and tagged as `ISO8859-1` or `UTF-8`, whereas the z/OS kernel requires `IBM-1047` (EBCDIC) to parse `#!` shebang lines during direct execution.
 
 To allow `zeza.py` to remain in `ISO8859-1` (so you can edit it cleanly in `vim`) while still executing directly from your shell (`./zeza.py`), line 2 of the script uses a POSIX shell/Python polyglot header:
 
@@ -232,6 +262,7 @@ chmod 755 zeza.py
 
 ## Change History
 
+* **2026-12-07**: Added conventional `ls` short-option meanings for inode, recursion, symlink dereferencing, and tab stops; added recursive, symlink, file-indicator, and extension/version-sort options; `-a` now includes `.` and `..`; default sorting is now disabled (v1.8.0).
 * **2026-12-07**: Disabled automatic ANSI colors and the interactive TUI on 3270/line-mode terminals (v1.7.1).
 * **2026-11-18**: Added `Save Columns` option (`save_columns`, default: `OFF`) in the `o` Settings menu to optionally enable `s: Save` in the `v` Columns Menu; fixed line 2 background bleed in TUI popups using `curses.ACS_HLINE`; added interactive TUI modals for `chtag` (`u`), `chmod` (`p`), `extattr` (`x`), `mkdir` (`m`), and new file creation (`A`); added live `ISO8859-1`/`IBM-1047`/Hex dump switching (`c`, `h`) in the TUI file viewer; added `PgUp`/`PgDn`/`Home`/`End`, `.` dotfile toggle, and `d` group-directories-first in TUI; added CLI `--group-directories-first` and `-L`/`--level` tree depth options (v1.7.0).
 * **2026-11-18**: Fixed `C` Copy hotkey collision in TUI (moved `ctime` sort to `z`), reduced `ESC` key delay to 25ms for instant response, added popup confirmation when saving TUI Settings and after Copy/Rename/Delete, updated `-D` to display the zFS dataset only when it changes, and formatted TUI hotkeys in a single-column layout across code, README, and manpage (v1.6.0).
