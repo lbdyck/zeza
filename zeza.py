@@ -205,14 +205,16 @@ def disable_ansi_colors():
     for k in COLORS:
         COLORS[k] = ''
 
-def terminal_supports_ansi_colors():
+def is_line_mode_terminal():
     term = os.environ.get('TERM', '').lower()
-    if term == 'dumb' or re.search(r'327[0-9]', term):
-        return False
-    if sys.platform == 'zos' and not (
-            os.environ.get('SSH_TTY') or os.environ.get('SSH_CONNECTION')):
-        return False
-    return True
+    return bool(re.search(r'327[0-9]', term)) or (
+        sys.platform == 'zos' and not (
+            os.environ.get('SSH_TTY') or os.environ.get('SSH_CONNECTION')
+        )
+    )
+
+def terminal_supports_ansi_colors():
+    return os.environ.get('TERM', '').lower() != 'dumb' and not is_line_mode_terminal()
 
 # ==============================================================================
 # Core File Logic
@@ -2015,7 +2017,8 @@ def main():
     parser.add_argument('-v', '--version', action='version',
                         version=f"%(prog)s {VERSION} (z/OS USS)",
                         help="Show program's version number and exit")
-    parser.add_argument('--tui', action='store_true')
+    parser.add_argument('--tui', action='store_true',
+                        help="Launch the full-screen interface (not supported on 3270/line-mode terminals)")
     
     args = parser.parse_args()
     
@@ -2030,6 +2033,8 @@ def main():
         disable_ansi_colors()
     
     if args.tui:
+        if is_line_mode_terminal():
+            parser.error("--tui is not supported on 3270/line-mode terminals")
         if curses is None:
             parser.error("the interactive TUI requires a Python build with the curses module")
         os.environ.setdefault('ESCDELAY', '25')

@@ -3,7 +3,7 @@ import os
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -35,6 +35,19 @@ class TerminalColorDetectionTests(unittest.TestCase):
                 'TERM': 'xterm', 'SSH_TTY': '/dev/pts/0'}, clear=True):
             with patch.object(sys, 'platform', 'zos'):
                 self.assertTrue(zeza.terminal_supports_ansi_colors())
+
+    def test_tui_is_rejected_on_local_zos_terminal(self):
+        error = io.StringIO()
+        with patch.dict(os.environ, {'TERM': 'xterm'}, clear=True):
+            with patch.object(sys, 'platform', 'zos'):
+                with patch.object(sys, 'argv', ['zeza', '--tui']):
+                    with redirect_stderr(error):
+                        with self.assertRaises(SystemExit) as exc:
+                            zeza.main()
+
+        self.assertEqual(exc.exception.code, 2)
+        self.assertIn('--tui is not supported on 3270/line-mode terminals',
+                      error.getvalue())
 
     def test_listing_omits_ansi_on_local_zos_tty_reported_as_xterm(self):
         output = io.StringIO()

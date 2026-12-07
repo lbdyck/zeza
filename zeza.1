@@ -133,7 +133,9 @@ Disable all terminal colors (alias for \fB\-\-color=never\fR).
 Display program version information and exit.
 .TP
 .B \-\-tui
-Launch the interactive full-screen curses Text User Interface.
+Launch the interactive full-screen curses Text User Interface. This
+option is unavailable on 3270/line-mode terminals, including local
+z/OS OMVS sessions without an SSH terminal.
 .SH TUI HOTKEYS
 When running with \fB\-\-tui\fR, each hotkey is listed below in a
 single-column reference:
