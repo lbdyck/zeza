@@ -263,6 +263,7 @@ chmod 755 zeza.py
 
 ## Change History
 
+* **2026-12-07**: Replaced remaining “z/OS UNIX System Services” wording with “z/OS UNIX” and increased spacing between man-page entries (v2.0.1).
 * **2026-12-07**: Restored `-T` as the z/OS file-tag option; GNU-style tab sizing is available via `--tabsize` (v2.0.0).
 * **2026-12-07**: Added conventional `ls` short-option meanings for inode, recursion, symlink dereferencing, and tab stops; added recursive, symlink, file-indicator, and extension/version-sort options; `-a` now includes `.` and `..`; default sorting is now disabled (v1.8.0).
 * **2026-12-07**: Disabled automatic ANSI colors and the interactive TUI on 3270/line-mode terminals (v1.7.1).
