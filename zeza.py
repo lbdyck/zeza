@@ -205,6 +205,10 @@ def disable_ansi_colors():
     for k in COLORS:
         COLORS[k] = ''
 
+def terminal_supports_ansi_colors():
+    term = os.environ.get('TERM', '').lower()
+    return term != 'dumb' and re.search(r'327[0-9]', term) is None
+
 # ==============================================================================
 # Core File Logic
 # ==============================================================================
@@ -2000,7 +2004,7 @@ def main():
     parser.add_argument('-1', '--oneline', action='store_true')
     parser.add_argument('-D', '--dsn', action='store_true', help="Show underlying zFS dataset names")
     parser.add_argument('--color', choices=['auto', 'always', 'never'], default='auto',
-                        help="When to use terminal colors (auto, always, never)")
+                        help="When to use terminal colors; auto skips dumb and 3270 terminals")
     parser.add_argument('--no-color', action='store_true',
                         help="Disable all terminal colors (same as --color=never)")
     parser.add_argument('-v', '--version', action='version',
@@ -2015,7 +2019,7 @@ def main():
     elif args.color == 'always':
         args.use_color = True
     else:
-        args.use_color = sys.stdout.isatty()
+        args.use_color = sys.stdout.isatty() and terminal_supports_ansi_colors()
         
     if not args.use_color:
         disable_ansi_colors()

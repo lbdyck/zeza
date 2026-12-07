@@ -121,8 +121,9 @@ the dataset name is displayed on the first entry and whenever an entry
 resides on a different zFS dataset than the preceding line.
 .TP
 .BI "\-\-color " WHEN
-Specify when to use terminal colors: \fBauto\fR (default; colors enabled
-only on TTY output), \fBalways\fR, or \fBnever\fR.
+Specify when to use terminal colors: \fBauto\fR (default; enabled only
+on TTY output except for \fBTERM=dumb\fR and 3270-family terminals),
+\fBalways\fR, or \fBnever\fR.
 .TP
 .B \-\-no\-color
 Disable all terminal colors (alias for \fB\-\-color=never\fR).
